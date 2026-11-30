@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: tic-tac-toe-mcts
+    runtime: python
+    plan: free
+    buildCommand: npm --prefix frontend ci --include=dev && npm --prefix frontend run build && pip install -r backend/requirements.txt
+    startCommand: python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: /api/v1
+      - key: MCTS_STATIC_DIR
+        value: frontend/dist
+      - key: PYTHON_VERSION
+        value: 3.11.14

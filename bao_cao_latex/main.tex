@@ -1,0 +1,634 @@
+\documentclass[a4paper]{report}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{vietnam}
+\else
+  \usepackage{fontspec}
+  \usepackage[vietnamese]{babel}
+  \setmainfont{lmroman10-regular.otf}[
+    BoldFont=lmroman10-bold.otf,
+    ItalicFont=lmroman10-italic.otf,
+    BoldItalicFont=lmroman10-bolditalic.otf]
+\fi
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{scrextend}
+\changefontsizes{12pt}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage{makecell}
+\usepackage{indentfirst}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{pdflscape}
+\usepackage{array}
+\usepackage{xurl}
+
+% --- CÁC GÓI MỚI ĐƯỢC THÊM VÀO ---
+\usepackage{longtable} % Để hiển thị bảng dài
+\usepackage{listings}  % Để hiển thị code
+\usepackage{algorithm}        % Môi trường thuật toán
+\usepackage{algpseudocode}    % Giả mã
+
+% --- CẤU HÌNH CHO KHỐI MÃ NGUỒN (GÓI LISTINGS) ---
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% --- GIẢ MÃ: ĐỔI TÊN NHÃN SANG TIẾNG VIỆT ---
+\floatname{algorithm}{Thuật toán}
+\renewcommand{\algorithmicrequire}{\textbf{Đầu vào:}}
+\renewcommand{\algorithmicensure}{\textbf{Đầu ra:}}
+
+% --- LỆNH HỖ TRỢ ---
+% Đánh dấu nội dung cần bổ sung sau (hiển thị màu đỏ). Tìm "\bosung" để rà soát.
+\newcommand{\bosung}[1]{\textcolor{red}{[#1]}}
+% Thông tin hành chính: mã học phần lấy tạm theo trang thông tin của bản thảo.
+% Nhóm cần xác nhận MAT1207E hay MAT1206E trước khi nộp.
+\newcommand{\mahocphan}{MAT1206E}
+\newcommand{\namhoc}{2026--2027}
+
+% Hình/logo chưa có: tự hiện khung trống; khi thêm file ảnh vào thư mục thì hình tự xuất hiện.
+\newcommand{\hinh}[3]{% #1 = tên file, #2 = độ rộng, #3 = mô tả khung trống
+  \IfFileExists{#1}{\includegraphics[width=#2]{#1}}{%
+    \fbox{\parbox[c][3cm][c]{#2}{\centering\textcolor{red}{[Chèn hình: #3]}}}}%
+}
+
+% --- GÓI HYPERREF ĐỂ TẠO LIÊN KẾT (NÊN ĐẶT CUỐI) ---
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,
+    urlcolor=black,
+    citecolor=black,
+}
+
+
+\begin{document}
+\begin{titlepage}
+
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[line width=1.5pt]
+            ([xshift=2cm, yshift=-2cm]current page.north west)
+            rectangle
+            ([xshift=-2cm, yshift=2cm]current page.south east);
+    \end{tikzpicture}
+
+    \begin{center}
+        \Large \textbf{TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}
+        \\[0.25em]
+        \Large \textbf{ĐẠI HỌC QUỐC GIA HÀ NỘI}
+
+        \vfill
+
+        \IfFileExists{logo.jpg}{\includegraphics[width=4.5cm]{logo.jpg}}{\hinh{logo_hus.png}{4.5cm}{logo trường}} 
+
+        \vfill
+
+        \Large \textbf {Báo cáo môn}
+        \\[0.5em]
+       \LARGE \textbf{Nhập môn Trí tuệ Nhân tạo -- \mahocphan}
+
+        \vfill
+        \Large \textbf{Học kỳ 1 -- \namhoc}
+        \vfill
+
+        \Large \textbf {Chủ đề}
+        \vspace{1cm}
+
+        \Huge \textbf{Monte Carlo Tree Search (MCTS)}
+
+        \vfill
+        \vfill
+    \end{center}
+    \begin{center}
+
+        \begin{tabular}{c c}
+            \large \textbf{GV bộ môn: } & \textbf{Nguyễn Hải Vinh} \\
+        \end{tabular}
+    \end{center}
+
+    \vfill
+
+    \begin{center}
+        {\large Hà Nội, \today}
+    \end{center}
+
+\end{titlepage}
+
+\newpage
+\begin{center}
+    {\Large \textbf{Thông tin Dự án}}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+\begin{tabular}{@{} l p{9.5cm} @{}}
+\textbf{Học phần:}        & \mahocphan{} -- Nhập môn Trí tuệ Nhân tạo \\
+\textbf{Học kỳ:}          & Học kỳ 1, năm học \namhoc \\
+\textbf{Trường:}          & VNU-HUS (Đại học Quốc gia Hà Nội -- Trường Đại học Khoa học Tự nhiên) \\
+\textbf{Tên dự án:}       & Monte Carlo Tree Search (MCTS) \\
+\textbf{Nhóm:}            & 13 \\
+
+\textbf{Ngày nộp:}        & \bosung{ngày nộp} \\
+\textbf{Báo cáo PDF:}     & \bosung{liên kết Overleaf} \\
+\textbf{Slide thuyết trình:} & \bosung{liên kết slide} \\
+\end{tabular}
+\end{center}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.3} % tăng khoảng cách dòng cho dễ đọc
+\begin{tabular}{|c|c|c|}
+  \hline
+  \textbf{Họ tên} & \textbf{Mã sinh viên} & \textbf{Đóng góp} \\
+  \hline
+  Bùi Văn Khởi & 23001900  & ---\\
+  \hline
+  Nguyễn Tiến Đạt & 23001900  & ---\\
+  \hline
+  Nguyễn Minh Thao & 23001936 & --- \\
+  \hline
+  Lê Bá Phát & 23001900  & --- \\
+  \hline
+\end{tabular}
+\end{table}
+
+
+\newpage
+\tableofcontents
+
+\newpage
+
+\chapter*{LỜI NÓI ĐẦU}
+\addcontentsline{toc}{chapter}{Lời Nói Đầu} % Thêm "Lời nói đầu" vào mục lục
+
+Trí tuệ nhân tạo thường phải đưa ra quyết định trong những môi trường có số lựa chọn rất lớn, từ các trò chơi đối kháng đến bài toán lập kế hoạch và điều khiển. Khi số hành động hợp lệ và độ sâu tìm kiếm tăng, số nhánh trong cây tìm kiếm có thể tăng rất nhanh, khiến việc duyệt toàn bộ trở nên tốn kém. Điều này đặt ra nhu cầu về những phương pháp tìm kiếm có chọn lọc, biết dồn tài nguyên tính toán vào các nhánh có triển vọng.
+
+Monte Carlo Tree Search (MCTS) là một trong những phương pháp như vậy. MCTS kết hợp tìm kiếm trên cây có chọn lọc với lấy mẫu ngẫu nhiên để ước lượng giá trị của các hành động. Phương pháp này được biết đến rộng rãi nhờ những thành công trong cờ vây (Go) \cite{browne2012survey}. Từ những đặc điểm trên, nhóm chúng em chọn MCTS làm đề tài cho bài tập lớn môn Nhập môn Trí tuệ nhân tạo.
+
+Trong báo cáo này, chúng em trình bày nền tảng lý thuyết của MCTS, nguyên lý hoạt động qua bốn giai đoạn (Selection, Expansion, Simulation, Backpropagation), công thức UCT dùng để cân bằng giữa khai thác và khám phá, cùng các ứng dụng tiêu biểu. Để liên hệ lý thuyết với thực hành, nhóm đang xây dựng chương trình chơi Tic-Tac-Toe bằng MCTS và dự kiến khảo sát ảnh hưởng của ngân sách tìm kiếm đến chất lượng nước đi.
+
+Chúng em xin gửi lời cảm ơn chân thành đến thầy cô và các bạn đã hỗ trợ, tạo điều kiện giúp nhóm hoàn thành đề tài. Mặc dù đã cố gắng hết sức, do hạn chế về kinh nghiệm và thời gian, bài báo cáo khó tránh khỏi thiếu sót. Nhóm rất mong nhận được những đóng góp để có thể tiếp tục cải thiện và hoàn thiện hơn trong tương lai.
+
+\begin{center}
+    \textit{Chúng em xin chân thành cảm ơn!}
+\end{center}
+
+% =====================================================================
+\chapter{Giới thiệu}
+
+\section{Tóm tắt}
+
+Dự án tập trung nghiên cứu thuật toán Monte Carlo Tree Search (MCTS) và minh họa bằng một chương trình chơi cờ Tic-Tac-Toe. Báo cáo trình bày cấu trúc cây tìm kiếm của MCTS, bốn giai đoạn của một vòng lặp (Selection, Expansion, Simulation, Backpropagation), công thức UCT (Upper Confidence Bounds applied to Trees) để cân bằng giữa khai thác (exploitation) và khám phá (exploration), cùng các ứng dụng thực tế như game AI, AlphaGo và lập kế hoạch.
+
+Phần thực nghiệm dự kiến khảo sát ảnh hưởng của số lần lặp (iterations) đến thời gian ra quyết định và chất lượng nước đi của máy. Cuối cùng, báo cáo so sánh MCTS với hai phương pháp tìm kiếm đối kháng kinh điển là Minimax và Alpha-Beta, nêu ưu điểm, hạn chế và các điều kiện để MCTS phát huy hiệu quả.
+
+\section{Bài toán đặt ra}
+Trong các bài toán trò chơi, lập kế hoạch và điều khiển, tác tử cần lựa chọn hành động từ nhiều khả năng. Với hệ số phân nhánh trung bình $b$ và độ sâu tìm kiếm $d$, số chuỗi hành động ở độ sâu $d$ có thể đạt bậc $O(b^d)$ trong mô hình cây phân nhánh đều. Nhiều chuỗi hành động khác nhau có thể dẫn tới cùng một trạng thái, vì vậy kích thước cây trò chơi không đồng nhất với số trạng thái phân biệt.
+
+Bảng~\ref{tab:statespace} minh họa quy mô tìm kiếm của ba trò chơi. Với Tic-Tac-Toe, $9!=362\,880$ là cận trên cho số ván hoàn chỉnh nếu bỏ qua việc kết thúc sớm. Với cờ vua và cờ vây, các giá trị $b\approx35$, $d\approx80$ và $b\approx250$, $d\approx150$ được lấy từ \cite{silver2016alphago}; các lũy thừa trong bảng là ước lượng theo mô hình $b^d$, không phải số trạng thái hợp lệ chính xác.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|}
+  \hline
+  \textbf{Trò chơi} & \textbf{$b$} & \textbf{$d$} & \textbf{Quy mô chuỗi hành động} \\
+  \hline
+  Tic-Tac-Toe & -- & -- & $9! \approx 10^{5{,}6}$ \\
+  \hline
+  Cờ vua & $\approx 35$ & $\approx 80$ & $10^{123{,}5}$ \\
+  \hline
+  Cờ vây & $\approx 250$ & $\approx 150$ & $10^{359{,}7}$ \\
+  \hline
+\end{tabular}
+\caption{Minh họa quy mô tìm kiếm: cận trên $9!$ đối với Tic-Tac-Toe và ước lượng $b^d$ đối với cờ vua, cờ vây.}
+\label{tab:statespace}
+\end{table}
+
+\subsection{Không gian tìm kiếm bùng nổ}
+Khi ngân sách tính toán hữu hạn, việc phân bổ tài nguyên đồng đều cho mọi nhánh thường không hiệu quả. MCTS hướng việc tìm kiếm vào các nhánh có triển vọng dựa trên thống kê thu được trong quá trình mô phỏng.
+
+\subsection{Khó khăn trong việc xây dựng hàm đánh giá}
+Cách tiếp cận cổ điển cho game AI dựa vào hàm đánh giá, ước lượng chất lượng của một trạng thái từ tri thức chuyên môn. Tuy nhiên, xây dựng hàm đánh giá đủ tốt cho trạng thái chưa kết thúc là một việc phức tạp và phụ thuộc vào từng miền; đây được xem là một trong những lý do khiến game AI trong các môi trường phức tạp chưa đạt trình độ mạnh \cite[tr.~216]{chaslot2008mcts}. Cờ vây là ví dụ điển hình: trò chơi này có nhánh rộng, cây sâu và khó xây dựng hàm đánh giá heuristic đủ tin cậy cho các thế cờ chưa kết thúc \cite[tr.~2]{browne2012survey}.
+
+\subsection{Cân bằng giữa khai thác và khám phá}
+Khi chỉ có thể thử một số hữu hạn nhánh, thuật toán phải quyết định nên khai thác nhánh đang cho kết quả tốt hay khám phá thêm các nhánh ít được thử. Chỉ khai thác thì dễ bỏ lỡ nhánh tốt hơn; chỉ khám phá thì lãng phí số lần mô phỏng ít ỏi. MCTS giải quyết vấn đề này bằng công thức UCT (Chương~\ref{chap:algo}).
+
+\subsection{Thuật toán ``anytime''}
+Một thuộc tính thực tế quan trọng: MCTS là thuật toán thống kê kiểu ``anytime'', nghĩa là càng được cấp nhiều tính toán thì kết quả nói chung càng tốt \cite[tr.~1]{browne2012survey}. Sau khi đã có ít nhất một hành động được khảo sát, thuật toán có thể trả về nước đi tốt nhất theo tiêu chí lựa chọn hiện tại khi hết ngân sách \cite{ultralytics2026mcts}.
+
+\section{Mục tiêu và phạm vi}
+Đề tài đặt ra các mục tiêu sau:
+\begin{enumerate}
+    \item Hiểu và trình bày nguyên lý hoạt động của MCTS, gồm cấu trúc cây và bốn giai đoạn của một vòng lặp.
+    \item Hiểu công thức UCT và vai trò của hai thành phần khai thác và khám phá.
+    \item Tìm hiểu các ứng dụng tiêu biểu của MCTS: trò chơi, AlphaGo, lập kế hoạch, suy luận.
+    \item Cài đặt chương trình chơi Tic-Tac-Toe bằng MCTS và khảo sát ảnh hưởng của số lần lặp.
+    \item So sánh MCTS với Minimax và Alpha-Beta.
+\end{enumerate}
+Phạm vi của báo cáo là MCTS cơ bản với chiến lược mô phỏng ngẫu nhiên và quy tắc chọn UCT; các biến thể và cải tiến nâng cao chỉ được nhắc đến ở mức tổng quan.
+
+\section{Bố cục báo cáo}
+Báo cáo gồm bảy chương. Chương 1 giới thiệu bài toán. Chương 2 trình bày cơ sở lý thuyết (tìm kiếm đối kháng, phương pháp Monte Carlo, bài toán bandit). Chương 3 mô tả thuật toán MCTS và công thức UCT. Chương 4 trình bày các ứng dụng. Chương 5 mô tả chương trình minh họa và thực nghiệm. Chương 6 so sánh và đánh giá. Chương 7 kết luận và nêu hướng phát triển.
+
+% =====================================================================
+\chapter{Cơ sở lý thuyết}
+
+\section{Cây trò chơi và tìm kiếm đối kháng}
+Một trò chơi hai người luân phiên đi, hữu hạn, có thể được biểu diễn bằng một cây: mỗi nút là một trạng thái và mỗi cạnh là một hành động hợp lệ. Nút lá tương ứng với trạng thái kết thúc ván (thắng, hòa hoặc thua).
+
+\subsection{Minimax}
+Minimax được dùng cho trò chơi hai người, đối kháng, thông tin đầy đủ. Thuật toán giả định hai bên đều chơi tối ưu: tại nút MAX, chọn giá trị lớn nhất trong các nút con; tại nút MIN, chọn giá trị nhỏ nhất. Nếu duyệt đầy đủ cây đến các trạng thái kết thúc, Minimax cho quyết định tối ưu trong mô hình này. Khi giới hạn độ sâu, cần hàm đánh giá heuristic cho các trạng thái chưa kết thúc.
+
+\subsection{Alpha-Beta}
+Alpha-Beta tối ưu quá trình tìm kiếm Minimax bằng cách bỏ qua các nhánh không thể làm thay đổi kết quả. Trong đó, $\alpha$ là cận dưới của giá trị MAX có thể đảm bảo và $\beta$ là cận trên của giá trị MIN có thể đảm bảo trên đường tìm kiếm hiện tại. Khi $\alpha\geq\beta$, có thể ngừng xét các nhánh còn lại tại nút đang xử lý. Alpha-Beta cho cùng giá trị Minimax ở cùng độ sâu; hiệu quả cắt tỉa phụ thuộc mạnh vào thứ tự xét nước đi. Với trò chơi có cây lớn và khó xây dựng hàm đánh giá như cờ vây, tìm kiếm đối kháng cổ điển gặp nhiều khó khăn \cite[tr.~217]{chaslot2008mcts}.
+
+\section{Phương pháp Monte Carlo}
+Monte Carlo là nhóm phương pháp dùng lấy mẫu ngẫu nhiên lặp lại nhiều lần để ước lượng một đại lượng, ví dụ xác suất thắng của một nước đi. Trong game AI, ý tưởng là mô phỏng các ván trong đó cả máy và đối thủ đi ngẫu nhiên (hoặc giả ngẫu nhiên). Một ván mô phỏng cung cấp ít thông tin; nhiều mẫu giúp ước lượng kết quả kỳ vọng theo chính sách mô phỏng, nhưng không tự bảo đảm chiến lược tối ưu \cite[tr.~216]{chaslot2008mcts}.
+
+Ưu điểm lớn của cách tiếp cận này là không cần đánh giá giá trị của các trạng thái trung gian như tìm kiếm minimax cắt sâu; chỉ cần giá trị của trạng thái kết thúc ở cuối mỗi mô phỏng, nhờ đó giảm đáng kể lượng tri thức miền cần có \cite[tr.~2]{browne2012survey}.
+
+\section{Bài toán multi-armed bandit và UCB1}
+Bài toán multi-armed bandit mô tả việc lựa chọn giữa nhiều hành động có phần thưởng kỳ vọng chưa biết. Mỗi lần chọn một hành động, tác tử nhận thêm thông tin về phần thưởng của hành động đó. Mục tiêu là cân bằng giữa khai thác hành động đang có kết quả tốt và khám phá các hành động chưa được thử nhiều.
+
+Ví dụ, giả sử nước đi A có kết quả trung bình cao nhưng đã được thử nhiều lần, còn B có kết quả thấp hơn song mới được thử vài lần. Nếu chỉ chọn A, thuật toán có thể bỏ lỡ B; nếu chỉ thử các lựa chọn ít được khảo sát, thuật toán có thể lãng phí ngân sách.
+
+UCB1 (Upper Confidence Bound) kết hợp giá trị trung bình quan sát được với một thành phần khuyến khích khám phá. Với phần thưởng thuộc $[0,1]$, dạng thông dụng là
+\begin{equation}
+\mathrm{UCB1}_i=\overline{X}_i+\sqrt{\frac{2\ln t}{n_i}},
+\end{equation}
+trong đó $t$ là tổng số lượt thử, $n_i$ là số lượt thử hành động $i$ và $\overline{X}_i$ là phần thưởng trung bình của hành động đó. UCB1 có các bảo đảm về regret trong mô hình bandit chuẩn với các giả thiết thích hợp \cite[tr.~7]{browne2012survey}. UCT vận dụng ý tưởng này tại từng nút của cây tìm kiếm, nơi kết quả mô phỏng có thể thay đổi khi cây phát triển.
+
+\section{Lịch sử phát triển}
+Bảng~\ref{tab:timeline} trích các mốc chính từ bảng tổng hợp trong \cite[tr.~8]{browne2012survey}, bổ sung mốc AlphaGo theo \cite{ultralytics2026mcts}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|c|X|}
+\hline
+\textbf{Năm} & \textbf{Sự kiện} \\
+\hline
+2002 & Auer và cộng sự đề xuất UCB1 cho bài toán multi-armed bandit, đặt nền tảng lý thuyết cho UCT. \\
+\hline
+2006 & Coulom mô tả đánh giá Monte Carlo cho tìm kiếm trên cây và đặt tên ``Monte Carlo tree search''. \\
+\hline
+2006 & Kocsis và Szepesvári kết hợp UCB với tìm kiếm cây, tạo ra thuật toán UCT \cite{kocsis2006uct}. \\
+\hline
+2006 & Gelly và cộng sự áp dụng UCT vào cờ vây với chương trình MoGo, đạt kết quả đáng chú ý. \\
+\hline
+2008 & MoGo đạt trình độ dan (cao thủ) trên bàn cờ vây $9\times 9$. \\
+\hline
+2009 & Fuego đánh bại một kỳ thủ chuyên nghiệp hàng đầu trên bàn cờ vây $9\times 9$. \\
+\hline
+2016 & AlphaGo thắng Lee Sedol với tỉ số 4--1 (tháng 3/2016). \\
+\hline
+\end{tabularx}
+\caption{Các mốc quan trọng dẫn tới sự phổ biến của MCTS.}
+\label{tab:timeline}
+\end{table}
+
+% =====================================================================
+\chapter{Thuật toán Monte Carlo Tree Search}
+\label{chap:algo}
+
+\section{Ý tưởng tổng quát}
+MCTS là phương pháp tìm kiếm có chọn lọc, sử dụng kết quả mô phỏng để định hướng quá trình xây dựng cây. Trong phạm vi báo cáo, thuật toán được xét trên trò chơi hai người, luân phiên, hữu hạn và có thể mô phỏng \cite[tr.~216]{chaslot2008mcts}. Thuật toán xây dựng dần một cây các trạng thái tương lai: cây được mở rộng từng bước và không đều, tập trung vào các nhánh hứa hẹn \cite[tr.~1]{browne2012survey}. Thống kê thu được từ các mô phỏng định hướng việc mở rộng tiếp theo. Mỗi vòng lặp gồm bốn giai đoạn: chọn $\to$ mở rộng $\to$ mô phỏng $\to$ cập nhật; ngân sách lớn hơn thường cung cấp thêm thông tin để cải thiện quyết định.
+
+\section{Cấu trúc cây tìm kiếm}
+Mỗi nút trong cây gắn với một trạng thái trò chơi, thông tin về người tới lượt, nút cha, các nút con, hành động dẫn tới nút và tập hành động hợp lệ chưa mở rộng. Hai số liệu thống kê chính là:
+\begin{itemize}
+    \item $N$ (visit count): số vòng lặp đã đi qua nút.
+    \item $W$ (reward): tổng kết quả mô phỏng (thắng, hòa, thua) tích lũy qua nút. Tỉ số $W/N$ (khi $N>0$) là phần thưởng trung bình theo góc nhìn của người vừa thực hiện hành động dẫn tới nút, không nhất thiết là tỉ lệ thắng vì hòa được tính $0{,}5$; đây là ước lượng giá trị của nút \cite[tr.~8]{browne2012survey}.
+\end{itemize}
+Các loại nút gồm: nút gốc (root) là trạng thái hiện tại cần chọn nước đi; nút cha (parent) có các nút con bên dưới; nút con (child) là trạng thái sau một hành động hợp lệ từ nút cha; nút lá (leaf) là nút chưa có con (chưa mở rộng hoặc kết thúc ván). Hình~\ref{fig:tree} minh họa một cây với số liệu $W/N$ giả định.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    level distance=1.9cm,
+    every node/.style={draw, circle, minimum size=1.1cm, inner sep=1pt, font=\small},
+    level 1/.style={sibling distance=3.6cm},
+    level 2/.style={sibling distance=1.8cm}]
+  \node (root) {3/5}
+    child { node {2/3}
+      child { node {0/1} }
+      child { node {1/1} }
+    }
+    child { node {0/2} };
+  \node[draw=none, rectangle, left=0.2cm of root, font=\footnotesize] {Root Node};
+\end{tikzpicture}
+\caption{Cây tìm kiếm MCTS minh họa. Trong mỗi nút, số bên trái là $W$ (reward), số bên phải là $N$ (số lần thăm). Số liệu giả định; một số nhánh ngoài đường tìm kiếm được lược bỏ.}
+\label{fig:tree}
+\end{figure}
+
+\section{Bốn giai đoạn của một vòng lặp}
+
+Hình~\ref{fig:phases} tóm tắt bốn giai đoạn; thuật toán lặp lại cho đến khi hết ngân sách mô phỏng (thời gian hoặc số vòng lặp), sau đó chọn nước đi tốt nhất.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, minimum width=3cm, minimum height=1.2cm, align=center, font=\small, fill=gray!10},
+    desc/.style={font=\scriptsize, text width=3.1cm, align=center},
+    arr/.style={-{Stealth}, thick}]
+  \node[box] (s) {1. Selection\\ Lựa chọn};
+  \node[box, right=0.55cm of s] (e) {2. Expansion\\ Mở rộng};
+  \node[box, right=0.55cm of e] (m) {3. Simulation\\ Mô phỏng};
+  \node[box, right=0.55cm of m] (b) {4. Backpropagation\\ Lan truyền ngược};
+  \draw[arr] (s) -- (e);
+  \draw[arr] (e) -- (m);
+  \draw[arr] (m) -- (b);
+  \draw[arr, dashed] (b.north) -- ++(0,0.8) -| node[pos=0.25, above, font=\scriptsize] {lặp lại cho đến khi hết ngân sách} (s.north);
+  \node[desc, below=0.15cm of s] {Từ gốc, đi xuống theo nút con có UCT cao nhất đến nút chưa mở rộng hết hoặc nút kết thúc.};
+  \node[desc, below=0.15cm of e] {Tạo nút con cho hành động chưa thử, nếu nút chưa kết thúc.};
+  \node[desc, below=0.15cm of m] {Chơi (thường ngẫu nhiên) từ trạng thái mới đến khi ván kết thúc.};
+  \node[desc, below=0.15cm of b] {Cập nhật $N$, $W$ trên đường về gốc theo góc nhìn từng người chơi.};
+\end{tikzpicture}
+\caption{Bốn giai đoạn của một vòng lặp MCTS.}
+\label{fig:phases}
+\end{figure}
+
+\subsection{Selection (Lựa chọn)}
+Bắt đầu từ nút gốc, thuật toán đi xuống bằng cách lặp lại việc chọn nút con theo chính sách cây (tree policy), thường là UCT, cho đến khi gặp nút chưa mở rộng hết hoặc trạng thái kết thúc. Chính sách này cân bằng giữa việc chọn hành động đang cho kết quả tốt nhất (khai thác) và thử các hành động còn ít dữ liệu để giảm độ bất định của ước lượng (khám phá) \cite[tr.~216]{chaslot2008mcts}.
+
+\subsection{Expansion (Mở rộng)}
+Khi tới một nút chưa kết thúc và còn hành động chưa thử, thuật toán thêm một nút con mới ứng với hành động đó. Mỗi vòng lặp trong phiên bản này tạo tối đa một nút mới. Nếu Selection đã gặp trạng thái kết thúc, Expansion được bỏ qua \cite[tr.~216]{chaslot2008mcts}.
+
+\subsection{Simulation (Mô phỏng)}
+Từ một bản sao trạng thái của nút được chọn hoặc mới mở rộng, ván cờ được chơi tiếp đến khi kết thúc theo chính sách mặc định (default policy). Trường hợp đơn giản nhất là chọn đều ngẫu nhiên giữa các nước hợp lệ. Cách chọn ngẫu nhiên thuần túy thường cho chiến lược yếu; có thể dùng tri thức heuristic để gán trọng số lớn hơn cho các hành động có vẻ tốt hơn \cite[tr.~216--217]{chaslot2008mcts}. Nếu trạng thái đã kết thúc, sử dụng ngay kết quả của nó. Với mô phỏng đến hết ván, không bắt buộc có hàm đánh giá trạng thái trung gian \cite[tr.~2]{browne2012survey}.
+
+\subsection{Backpropagation (Lan truyền ngược)}
+Sau khi ván mô phỏng kết thúc, kết quả được đưa ngược lên theo đường đi từ nút mới tới gốc; mọi nút trên đường đi được cập nhật $N \leftarrow N+1$ và $W \leftarrow W + r$, với $r$ là phần thưởng của kết quả. Với trò chơi hai người luân phiên và phần thưởng bổ sung cho nhau, phần thưởng được đổi góc nhìn theo lượt chơi của từng tầng, tương tự biến thể negamax của Minimax \cite[tr.~8]{browne2012survey}. Trong báo cáo này, quy ước $W$ của một nút được tính theo góc nhìn của người vừa đi nước dẫn tới nút đó; nếu thắng, hòa, thua tương ứng $r = 1;\, 0{,}5;\, 0$ thì khi đi lên một tầng, $r$ được đổi thành $1-r$. Nút gốc được quy ước lưu giá trị theo góc nhìn của người không tới lượt tại trạng thái gốc. Nhờ quy ước này, tại mỗi nút cha, giá trị trung bình của các nút con đều thuộc góc nhìn của người đang lựa chọn hành động tại nút cha. Vì vậy có thể tối đa hóa UCT ở cả hai lượt chơi mà không cần luôn ưu tiên lợi ích của một bên cố định.
+
+\subsection{Chọn nước đi cuối cùng}
+Khi hết ngân sách, báo cáo sử dụng tiêu chí \emph{robust child}: chọn hành động dẫn tới nút con của gốc có số lần thăm lớn nhất. Nếu bằng nhau, có thể chọn nút có giá trị trung bình $W/N$ cao hơn, sau đó dùng một quy tắc phá hòa cố định. Các tiêu chí khác gồm \emph{max child} (giá trị trung bình cao nhất), \emph{max-robust child} và \emph{secure child} (tối đa cận tin cậy dưới) \cite[tr.~7--8]{browne2012survey}. Điểm UCT dùng để định hướng tìm kiếm, không phải tiêu chí chọn hành động cuối cùng trong phiên bản này.
+
+\subsection{Giả mã}
+Thuật toán~\ref{alg:mcts} trình bày vòng lặp chính, còn Thuật toán~\ref{alg:sub} mô tả bốn thủ tục con.
+
+\begin{algorithm}[H]
+\caption{Vòng lặp chính của MCTS}
+\label{alg:mcts}
+\begin{algorithmic}[1]
+\Require Trạng thái hiện tại $s_0$, ngân sách (số vòng lặp hoặc thời gian)
+\Ensure Nước đi được chọn
+\If{$s_0$ là trạng thái kết thúc} \State \Return không có nước đi \EndIf
+\State Tạo nút gốc $v_0$ ứng với $s_0$, $N_{v_0}=W_{v_0}=0$
+\While{còn ngân sách}
+    \State $v \gets \Call{Select}{v_0}$
+    \State $v \gets \Call{Expand}{v}$
+    \State $r \gets \Call{Simulate}{v}$
+    \State \Call{Backpropagate}{$v, r$}
+\EndWhile
+\If{$v_0$ chưa có nút con} \State \Return một hành động hợp lệ \EndIf
+\State \Return hành động dẫn tới nút con của $v_0$ có $N$ lớn nhất (phá hòa như trên)
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Các thủ tục con (hai người chơi, phần thưởng $r \in [0,1]$)}
+\label{alg:sub}
+\begin{algorithmic}[1]
+\Function{Select}{$v$}
+    \While{$v$ không phải trạng thái kết thúc}
+        \If{$v$ còn hành động chưa thử}
+            \State \Return $v$
+        \Else
+            \State $v \gets \arg\max_{c \in \text{con}(v)} \left( \dfrac{W_c}{N_c} + C\sqrt{\dfrac{\ln N_v}{N_c}} \right)$
+        \EndIf
+    \EndWhile
+    \State \Return $v$
+\EndFunction
+\Statex
+\Function{Expand}{$v$}
+    \If{$v$ là trạng thái kết thúc} \State \Return $v$ \EndIf
+    \State Chọn ngẫu nhiên hành động $a$ chưa thử tại $v$
+    \State Tạo nút con $c$ ứng với $a$, $N_c = 0$, $W_c = 0$
+    \State Gắn $c$ vào $v$; loại $a$ khỏi tập hành động chưa thử
+    \State \Return $c$
+\EndFunction
+\Statex
+\Function{Simulate}{$v$}
+    \State $s \gets$ bản sao trạng thái của $v$
+    \While{$s$ chưa kết thúc}
+        \State Chọn ngẫu nhiên một hành động hợp lệ $a$; $s \gets$ áp dụng $a$ vào $s$
+    \EndWhile
+    \State \Return phần thưởng của kết quả theo góc nhìn của người vừa đi nước dẫn tới $v$ (thắng $=1$, hòa $=0{,}5$, thua $=0$)
+\EndFunction
+\Statex
+\Function{Backpropagate}{$v, r$}
+    \While{$v \neq \text{null}$}
+        \State $N_v \gets N_v + 1$; \quad $W_v \gets W_v + r$
+        \State $r \gets 1 - r$; \quad $v \gets \text{cha}(v)$
+    \EndWhile
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\section{Công thức UCT}
+
+\subsection{Dạng công thức}
+UCT (Upper Confidence Bounds applied to Trees) áp dụng UCB1 làm chính sách chọn nút con trong cây; ý tưởng này do Kocsis và Szepesvári đề xuất \cite{kocsis2006uct}. Với nút con $i$ của nút cha $p$, điểm UCT là
+\begin{equation}
+\mathrm{UCT}_i \;=\; \underbrace{\frac{W_i}{N_i}}_{\text{khai thác}} \;+\; C\,\underbrace{\sqrt{\frac{\ln N_p}{N_i}}}_{\text{khám phá}},
+\label{eq:uct}
+\end{equation}
+trong đó $W_i$ là tổng phần thưởng của nút $i$, $N_i$ là số lần thăm nút $i$, $N_p$ là số lần thăm nút cha và $C>0$ là hệ số khám phá. Nút có điểm UCT cao nhất được chọn.
+
+Hai thành phần có ý nghĩa như sau:
+\begin{itemize}
+    \item \textbf{Khai thác (exploitation)}: $W_i/N_i$ ưu tiên các nhánh đang cho kết quả tốt.
+    \item \textbf{Khám phá (exploration)}: thành phần căn thức ưu tiên các nhánh ít được thăm. Khi giữ $N_p$ cố định, tăng $N_i$ làm thành phần khám phá giảm; khi giữ $N_i$ cố định, tăng $N_p$ làm thành phần này tăng \cite[tr.~8]{browne2012survey}. Với hệ số khám phá dương và phần thưởng bị chặn, cơ chế này khuyến khích xem xét lại các nhánh ít được thăm khi nút cha tiếp tục được thăm nhiều lần \cite[tr.~8]{browne2012survey}.
+\end{itemize}
+Nút chưa được thăm ($N_i = 0$) làm mẫu số bằng không nên được quy ước có điểm lớn nhất ($+\infty$), để đảm bảo mọi nút con của một nút đều được xét ít nhất một lần trước khi đi sâu hơn \cite[tr.~8]{browne2012survey}.
+
+\subsection{Chọn hằng số \texorpdfstring{$C$}{C}}
+Hệ số $C>0$ điều chỉnh mức độ khám phá: $C$ lớn ưu tiên khám phá mạnh hơn, còn $C$ nhỏ thiên về khai thác. Với phần thưởng thuộc $[0,1]$, $C=\sqrt{2}$ là một lựa chọn tham khảo tương ứng với dạng UCB1 đã giới thiệu ở Chương~2; không có một giá trị tối ưu chung cho mọi bài toán.
+
+\emph{Lưu ý về quy ước ký hiệu.} Bài khảo sát \cite[tr.~7--8]{browne2012survey} dùng dạng $\overline{X}_j+2C_p\sqrt{2\ln n/n_j}$. Khi viết theo phương trình~\eqref{eq:uct}, hệ số tương đương là $C=2\sqrt{2}C_p$. Chẳng hạn, $C_p=1/\sqrt{2}$ tương ứng với $C=2$. Ví dụ dưới đây sử dụng $C=\sqrt{2}$; giá trị thực tế của chương trình sẽ được xác định khi hoàn thiện demo.
+
+\subsection{Ví dụ tính điểm UCT}
+Giả sử nút cha có $N_p = 100$ và chọn $C=\sqrt{2}$. Bảng~\ref{tab:uct} cho ba nút con (số liệu giả định).
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|c|c|c|}
+  \hline
+  \textbf{Nút} & $W_i$ & $N_i$ & $W_i/N_i$ & \textbf{Khám phá} & \textbf{UCT} \\
+  \hline
+  A & 60 & 80 & 0,75 & 0,34 & 1,09 \\
+  \hline
+  B & 12 & 20 & 0,60 & 0,68 & 1,28 \\
+  \hline
+  C & 0 & 0 & -- & -- & $+\infty$ \\
+  \hline
+\end{tabular}
+\caption{Ví dụ tính điểm UCT với $N_p = 100$, $C=\sqrt{2}$ (số liệu giả định).}
+\label{tab:uct}
+\end{table}
+
+Nút C chưa được thăm nên có điểm $+\infty$ và được chọn trước. Nếu chỉ xét hai nút đã được thăm A và B theo số liệu hiện tại, B có điểm UCT cao hơn A dù phần thưởng trung bình thấp hơn ($0{,}60 < 0{,}75$), nhờ thành phần khám phá lớn hơn do B ít được thăm hơn. Sau khi nút C được thăm, phải tính lại điểm UCT của các nút. Các giá trị khám phá trong bảng được tính theo công thức \eqref{eq:uct}: với A, $\sqrt{2}\sqrt{\ln 100/80} \approx 0{,}34$; với B, $\sqrt{2}\sqrt{\ln 100/20} \approx 0{,}68$.
+
+\section{Ví dụ một vòng lặp}
+Xét cây minh họa ở Hình~\ref{fig:tree}, với $C=\sqrt{2}$ và giả sử nút gốc cùng nút $2/3$ đã mở rộng hết, còn nút cháu $1/1$ chưa kết thúc và có hành động chưa thử. Tại gốc, điểm UCT của nút $2/3$ xấp xỉ $1{,}70$, lớn hơn điểm $1{,}27$ của nút $0/2$. Tại nút $2/3$, hai nút con có cùng số lần thăm nên nút $1/1$ có điểm UCT cao hơn. Thuật toán mở rộng một nút mới $0/0$ từ nút này.
+
+Giả sử mô phỏng cho kết quả thắng đối với người vừa đi nước dẫn tới nút mới ($r=1$). Khi lan truyền ngược, phần thưởng lần lượt là $1,0,1,0$ từ nút mới về gốc theo quy ước ở mục Backpropagation. Bảng~\ref{tab:iter} trình bày kết quả cập nhật.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Nút trên đường đi} & \textbf{Trước ($W/N$)} & $r$ & \textbf{Sau ($W/N$)} \\
+\hline
+Gốc & 3/5 & 0 & 3/6 \\
+\hline
+Nút con của gốc & 2/3 & 1 & 3/4 \\
+\hline
+Nút cháu & 1/1 & 0 & 1/2 \\
+\hline
+Nút mới & 0/0 & 1 & 1/1 \\
+\hline
+\end{tabular}
+\caption{Cập nhật thống kê sau một vòng lặp theo quy ước đổi góc nhìn (số liệu minh họa).}
+\label{tab:iter}
+\end{table}
+
+Các nút không nằm trên đường đi giữ nguyên thống kê. Ví dụ này minh họa MCTS trên một cây trò chơi giả định, không phải dữ liệu đo của chương trình Tic-Tac-Toe.
+
+\section{Tính chất của MCTS}
+\begin{itemize}
+    \item \textbf{Anytime}: sau khi có hành động đã khảo sát, có thể dừng và trả về lựa chọn theo thống kê hiện có; ngân sách lớn hơn thường giúp cải thiện chất lượng, nhưng không bảo đảm cải thiện sau từng vòng lặp \cite[tr.~1]{browne2012survey}.
+    \item \textbf{Cây phát triển không đều}: nhánh triển vọng được đào sâu hơn, nhánh kém được thăm ít.
+    \item \textbf{Không bắt buộc hàm đánh giá trung gian}: MCTS cơ bản có thể dùng giá trị trạng thái kết thúc của ván mô phỏng \cite[tr.~2]{browne2012survey}.
+    \item \textbf{Hội tụ}: UCT có các kết quả lý thuyết về tính nhất quán dưới các giả thiết phù hợp, chẳng hạn cây hữu hạn, phần thưởng bị chặn và chính sách khám phá thích hợp \cite[tr.~9]{browne2012survey}. Với ngân sách hữu hạn, không có bảo đảm luôn chọn được hành động tối ưu; kết quả này cũng không tự động áp dụng cho mọi biến thể MCTS.
+\end{itemize}
+
+% =====================================================================
+\chapter{Ứng dụng thực tế của MCTS}
+
+\section{Cờ vây và AlphaGo}
+Cờ vây là một trong những lĩnh vực thúc đẩy sự phát triển của MCTS do hệ số phân nhánh lớn và khó đánh giá thế cờ trung gian. Các chương trình như MoGo và Mango cho thấy khả năng định hướng tìm kiếm bằng kết quả mô phỏng mà không cần xây dựng một hàm đánh giá thủ công phức tạp \cite{browne2012survey,chaslot2008mcts}.
+
+\subsection{MCTS trong AlphaGo}
+AlphaGo kết hợp tìm kiếm cây với mạng nơ-ron sâu để nâng cao chất lượng quyết định \cite{silver2016alphago}. Trong hệ thống AlphaGo năm 2016, mạng chính sách cung cấp xác suất ưu tiên $P(s,a)$ cho các hành động tại trạng thái $s$; mạng giá trị ước lượng khả năng thắng từ thế cờ đang xét. Kết quả đánh giá bằng mạng giá trị được kết hợp với kết quả rollout, rồi lan truyền ngược để cập nhật thống kê trong cây. Khi kết thúc tìm kiếm, hệ thống chọn hành động dựa trên kết quả tích lũy.
+
+Điểm khác biệt so với MCTS cơ bản là việc lựa chọn nhánh và đánh giá nút lá được hỗ trợ bởi mô hình đã học, thay vì chỉ dựa vào UCT cơ bản và rollout ngẫu nhiên. Thành công của AlphaGo vì vậy là kết quả của sự kết hợp giữa học máy và tìm kiếm, không phải của riêng MCTS.
+
+\section{Trò chơi bàn cờ hiện đại và trò chơi điện tử}
+Trong Settlers of Catan, tính ngẫu nhiên, thông tin ẩn và nhiều người chơi làm bài toán phức tạp hơn trò chơi đối kháng hai người. Các biến thể MCTS có thể tận dụng mô phỏng để đánh giá những lựa chọn trong các điều kiện đó. Với trò chơi chiến thuật thời gian thực Spring RTS, mô hình mô phỏng được trừu tượng hóa để giảm chi phí đánh giá chiến lược \cite[tr.~217]{chaslot2008mcts}. Các ví dụ này cũng cho thấy cần điều chỉnh mô hình và chính sách tìm kiếm theo đặc thù từng trò chơi.
+
+\section{Lập kế hoạch, ra quyết định và robot}
+Khi có mô hình chuyển trạng thái hoặc bộ mô phỏng phù hợp, MCTS có thể tìm kiếm chuỗi hành động để tối đa hóa phần thưởng kỳ vọng. Ví dụ, trong lập kế hoạch cho robot, mỗi nút có thể biểu diễn trạng thái của robot và môi trường, mỗi cạnh biểu diễn một hành động, còn mô phỏng dùng để ước lượng hệ quả của chuỗi hành động. Với bài toán bất định hoặc quan sát một phần, cần các biến thể phù hợp thay vì áp dụng trực tiếp thuật toán hai người trong Chương~\ref{chap:algo}. Bài khảo sát \cite{browne2012survey} cũng tổng hợp các ứng dụng ngoài trò chơi như lập lịch và lựa chọn đặc trưng.
+
+\section{Hướng ứng dụng mở rộng: suy luận của mô hình ngôn ngữ lớn}
+Một hướng ứng dụng được giới thiệu trong \cite{ultralytics2026mcts} là tìm kiếm trên các lời giải từng phần: nút biểu diễn trạng thái suy luận, cạnh là một bước suy luận và cơ chế đánh giá hướng dẫn việc mở rộng. Đây là hướng ứng dụng mở rộng, khác với mô hình trò chơi hai người trong báo cáo. Nhóm chỉ giới thiệu ở mức ý tưởng, không đánh giá hiệu quả hoặc đưa ra số liệu so sánh khi chưa đối chiếu nghiên cứu gốc.
+
+% =====================================================================
+\input{chapter5}
+\chapter{So sánh và đánh giá}
+
+\section{So sánh MCTS với Minimax và Alpha-Beta}
+Bảng~\ref{tab:compare} so sánh ba phương pháp tìm kiếm trong trò chơi đối kháng.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\footnotesize
+\begin{tabularx}{\textwidth}{|p{2.3cm}|X|X|X|}
+\hline
+\textbf{Tiêu chí} & \textbf{Minimax} & \textbf{Alpha-Beta} & \textbf{MCTS} \\
+\hline
+Cách duyệt cây & Duyệt đến độ sâu giới hạn & Như Minimax, cắt tỉa các nhánh vô ích & Chọn lọc; cây mở rộng không đều theo kết quả mô phỏng \\
+\hline
+Hàm đánh giá & Cần khi cắt độ sâu & Cần khi cắt độ sâu & Không bắt buộc (dùng mô phỏng) \\
+\hline
+Tính tối ưu & Tối ưu nếu duyệt hết cây & Cùng giá trị với Minimax ở cùng độ sâu & Xấp xỉ với ngân sách hữu hạn; UCT hội tụ dưới giả thiết phù hợp \\
+\hline
+Phù hợp & Không gian nhỏ & Có thể cắt tỉa hiệu quả và đánh giá tốt & Cây lớn, có thể mô phỏng hiệu quả \\
+\hline
+\end{tabularx}
+\caption{So sánh Minimax, Alpha-Beta và MCTS.}
+\label{tab:compare}
+\end{table}
+
+\section{Ưu điểm}
+\begin{itemize}
+    \item Không cần duyệt toàn bộ cây trò chơi và tập trung vào các nhánh triển vọng.
+    \item Có thể dùng với rất ít tri thức miền; hiệu quả chơi có thể đạt được chỉ với luật chơi \cite[tr.~40]{browne2012survey}.
+    \item Có thể điều chỉnh ngân sách tìm kiếm theo giới hạn thời gian; chất lượng thường cải thiện khi có thêm tài nguyên.
+    \item Bản chất thống kê và đơn giản về mặt khái niệm; Browne và cộng sự đánh giá đây là phương pháp bền vững và tổng quát hơn so với các phương pháp cần đánh giá trạng thái trung gian \cite[tr.~40]{browne2012survey}.
+\end{itemize}
+
+\section{Hạn chế}
+\begin{itemize}
+    \item Tốn thời gian tính toán; chất lượng phụ thuộc ngân sách và chính sách mô phỏng. Cây lưu trong bộ nhớ có thể lớn dần theo số nút mở rộng.
+    \item Không đảm bảo luôn ra phương án tối ưu với ngân sách hữu hạn.
+    \item Khi nhánh rộng và cây sâu, việc áp dụng MCTS thuần túy (và cả các thuật toán tìm kiếm khác) có thể không khả thi, đặc biệt với video game và điều khiển thời gian thực, nơi cần cách đưa tri thức vào để thu hẹp cây \cite[tr.~40]{browne2012survey}.
+    \item Khi mỗi mô phỏng rất tốn CPU nên chỉ chạy được ít mẫu, vẫn là câu hỏi mở liệu MCTS có phải cách tốt nhất để định hướng mô phỏng \cite[tr.~40]{browne2012survey}.
+    \item Mô phỏng ngẫu nhiên có thể bỏ sót các tình huống chiến thuật hiếm gặp, khiến kết quả yếu nếu ngân sách nhỏ hoặc thiếu cải tiến phù hợp \cite[tr.~40]{browne2012survey}.
+\end{itemize}
+
+\section{Khi nào MCTS phù hợp}
+Theo \cite[tr.~39]{browne2012survey}, MCTS thường hiệu quả với các trò chơi và bài toán quyết định khi: (i) việc ra quyết định tốt có thể mô tả thành bài toán tìm kiếm trên đồ thị hoặc cây có hướng lớn (ví dụ đồ thị trạng thái--hành động); và (ii) có thể lấy mẫu quyết định bằng các mô phỏng ngẫu nhiên nhanh hơn thời gian thực nhiều lần, trong đó các mô phỏng này tương quan (ở mức yếu) với giá trị kỳ vọng thực của trạng thái. Browne và cộng sự cũng coi MCTS là ``cách thứ ba'' bên cạnh Minimax với Alpha-Beta và các phương pháp dựa trên tri thức, đặc biệt hiệu quả khi khó đánh giá trạng thái trung gian hoặc khó xây dựng tri thức đánh giá nhưng vẫn có mô hình mô phỏng đủ phù hợp \cite[tr.~39--40]{browne2012survey}.
+
+\section{Đánh giá kết quả thực nghiệm}
+Kết quả ở Chương~\ref{chap:demo} cho thấy ảnh hưởng của ngân sách phụ thuộc vào trạng thái cần ra quyết định. Thế thắng ngay đạt 100/100 lần chọn tối ưu từ mốc 10 vòng, còn thế X mở góc tăng từ 17/100 lên 81/100 khi ngân sách tăng từ 10 lên 500 vòng. Với cây nhỏ của Tic-Tac-Toe, Minimax cung cấp chuẩn đối chiếu chính xác; MCTS cho một lựa chọn dựa trên thống kê của ngân sách hữu hạn. Ba thế cờ được chọn và 100 seed cho mỗi thế xác định phạm vi kết luận của thực nghiệm.
+
+% =====================================================================
+\chapter{Kết luận và hướng phát triển}
+\section{Kết luận}
+Trong đề tài này, nhóm đã nghiên cứu thuật toán Monte Carlo Tree Search: cấu trúc cây tìm kiếm, bốn giai đoạn Selection, Expansion, Simulation và Backpropagation, cùng công thức UCT cân bằng giữa khai thác và khám phá. MCTS đặc biệt hữu ích với các bài toán có không gian tìm kiếm rất lớn và khó xây dựng hàm đánh giá, như cờ vây, và đã được ứng dụng trong game AI, AlphaGo và nhiều bài toán lập kế hoạch.
+
+So với Minimax và Alpha-Beta giới hạn độ sâu, MCTS cơ bản không bắt buộc sử dụng hàm đánh giá trạng thái trung gian. Cây được mở rộng có chọn lọc và ngân sách tìm kiếm có thể điều chỉnh theo tài nguyên tính toán. Đổi lại, chất lượng phụ thuộc vào ngân sách và chiến lược mô phỏng. Nhóm đã xây dựng chương trình Tic-Tac-Toe cho phép quan sát bốn pha và đối chiếu nước đi với Minimax. Thực nghiệm trên ba thế cờ với 100 seed mỗi thế cho thấy tăng ngân sách có thể cải thiện tỷ lệ chọn nước tối ưu, nhưng mức cải thiện khác nhau giữa các thế. Ở thế X mở góc, ngân sách 500 vòng vẫn còn 19/100 lần chọn khác nước tối ưu. Kết quả minh họa khả năng tìm kiếm có chọn lọc và giới hạn của MCTS khi ngân sách hữu hạn.
+
+\section{Phương hướng phát triển}
+\begin{enumerate}
+    \item \textbf{Cải thiện chiến lược mô phỏng}: thay mô phỏng ngẫu nhiên đồng đều bằng mô phỏng có trọng số theo tri thức heuristic để tăng chất lượng chơi \cite[tr.~216--217]{chaslot2008mcts}.
+    \item \textbf{Kết hợp mạng nơ-ron} như AlphaGo: mạng chính sách và mạng giá trị định hướng và đánh giá, còn MCTS tổng hợp kết quả tìm kiếm \cite{silver2016alphago}.
+    \item \textbf{Mở rộng sang trò chơi lớn hơn} (ví dụ cờ vây thu nhỏ, cờ vua) và \textbf{song song hóa} quá trình mô phỏng; \cite{browne2012survey} liệt kê các hướng song song hóa như leaf, root và tree parallelisation.
+    \item \textbf{Lai ghép với các kỹ thuật khác}: Browne và cộng sự dự đoán MCTS sẽ được kết hợp rộng rãi với các thuật toán tìm kiếm và tối ưu khác \cite[tr.~41]{browne2012survey}.
+\end{enumerate}
+
+% =====================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}
+

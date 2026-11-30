@@ -1,0 +1,9 @@
+node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+frontend/.env.local
+backend/.pytest_cache/
+backend/.venv/
+__pycache__/
+*.pyc
+.latex-tools/

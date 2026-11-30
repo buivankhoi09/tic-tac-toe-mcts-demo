@@ -1,0 +1,153 @@
+\chapter{Chương trình minh họa và thực nghiệm}
+\label{chap:demo}
+
+\section{Mục tiêu và phạm vi đánh giá}
+Nhóm xây dựng ứng dụng web Tic-Tac-Toe để quan sát trực tiếp quá trình MCTS chọn một nước đi. Chương này trình bày cách bốn pha của thuật toán được hiện thực hóa, minh họa sự khác nhau giữa bàn cờ đang khảo sát và bàn cờ thật, đồng thời đánh giá ảnh hưởng của ngân sách tìm kiếm đến chất lượng quyết định.
+
+Chất lượng được đo bằng tỷ lệ chọn được nước tối ưu theo Minimax trên ba thế cờ cố định và 100 seed cho mỗi thế. Tic-Tac-Toe có cây trò chơi đủ nhỏ để Minimax duyệt tới trạng thái kết thúc, nhờ đó cung cấp tập nước tối ưu làm chuẩn đối chiếu.
+
+\section{Luật chơi và tổ chức chương trình}
+Người chơi cầm X và đi trước, máy cầm O. Hai bên luân phiên đặt một quân vào ô trống trên bàn $3\times3$. Ván kết thúc khi một bên có ba quân trên cùng hàng, cột hoặc đường chéo, hoặc hòa khi bàn đầy mà chưa có bên thắng. Chỉ số ô được sử dụng thống nhất như sau.
+\[
+\begin{array}{c|c|c}
+0 & 1 & 2\\ \hline
+3 & 4 & 5\\ \hline
+6 & 7 & 8
+\end{array}
+\]
+
+Giao diện React và TypeScript hiển thị bàn cờ, cây tìm kiếm và các nút điều khiển. Backend FastAPI quản lý ván, kiểm tra luật và điều phối engine MCTS viết bằng Python. Module Minimax tính tập nước tối ưu để kiểm chứng các quyết định của MCTS. Giao diện nhận trạng thái, đường đi, rollout và thống kê từ backend sau mỗi thao tác.
+
+\section{Từ lý thuyết đến cách cài đặt}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}p{3cm}X@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Cách cài đặt trong chương trình}\\
+\midrule
+Nút gốc & Bàn cờ thật tại đầu mỗi lượt O.\\
+Nút con & Bản sao bàn cờ sau một nước đi hợp lệ.\\
+Selection & Đi từ gốc theo UCT khi nút đã mở hết nước đi.\\
+Expansion & Chọn ngẫu nhiên một nước chưa thử, thêm tối đa một nút mỗi vòng.\\
+Simulation & Chọn đều ngẫu nhiên trong các ô trống tới khi kết thúc ván.\\
+Backpropagation & Tăng $N$ và cộng điểm cho từng nút trên đường vừa khảo sát.\\
+Nước chốt & Con trực tiếp của gốc có $N$ lớn nhất, hòa $N$ thì chọn chỉ số ô nhỏ hơn.\\
+\bottomrule
+\end{tabularx}
+\caption{Ánh xạ các thành phần MCTS vào chương trình.}
+\label{tab:map}
+\end{table}
+
+\subsection{Quy ước điểm và góc nhìn}
+Chương trình dùng phần thưởng thắng $+1$, hòa $0$, thua $-1$. Với mỗi nút đã được thăm, $Q=W/N$ và $-1\leq Q\leq1$. Quy ước này liên hệ với thang $[0,1]$ của phần lý thuyết bằng phép đổi $r_{\mathrm{demo}}=2r_{[0,1]}-1$. Giá trị hệ số khám phá được giữ theo cấu hình cài đặt là $C=\sqrt{2}$.
+
+Tại một nút con, điểm được tính theo người vừa đi nước tạo ra nút đó. Riêng gốc ghi điểm theo O. Do đó, gốc và các con trực tiếp đều ghi điểm theo O, còn tầng tiếp theo ghi điểm theo X. Khi cập nhật, backend lấy kết quả ván và tính phần thưởng theo góc nhìn của từng nút. Ví dụ, nếu O thắng ngay từ một con của gốc thì cả gốc và con này nhận $+1$.
+
+Trong Selection, nút con đã thăm được xếp theo
+\[
+\mathrm{UCT}_i=Q_i+\sqrt{2}\sqrt{\frac{\ln N_p}{N_i}}.
+\]
+Con chưa thăm được ưu tiên khảo sát. Nếu bằng điểm, chương trình chọn chỉ số ô nhỏ hơn. Q là điểm trung bình và có thể giảm sau một kết quả thua.
+
+\subsection{Một pha, một vòng và một nước đi}
+Nút \textbf{Từng bước} thực hiện đúng một pha. Một vòng hoàn tất sau bốn pha, khi Backpropagation đã cập nhật thống kê. Nút \textbf{Chạy 100 vòng} hoàn tất thêm 100 vòng, tính cả vòng đang dở. Ngân sách này được phân bổ giữa các lựa chọn ở lượt O hiện tại. Một vòng có thể khảo sát lại nhánh đã đi qua, nên 100 vòng có thể chứa các diễn biến lặp.
+
+Ở chế độ thường, máy tìm kiếm tới ít nhất 100 vòng rồi chốt một quân O. Ở chế độ quan sát, người dùng điều khiển tiến độ và chốt bằng \textbf{Cho AI đánh} khi đã có ít nhất một vòng hoàn tất và đang ở ranh giới giữa hai vòng. Mỗi lượt O có tối đa 1.000 vòng. Sau khi X đánh thật, chương trình tạo một cây mới từ bàn vừa nhận để chọn nước O kế tiếp.
+
+\begin{landscape}
+\section{Minh họa trên giao diện}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.78\vsize,keepaspectratio]{demo_gui.png}
+\caption{Sau Expansion của vòng đầu, seed 42. Nút \texttt{n1} biểu diễn O thắng nếu đi ô 2. Ô 2 trên bàn thật vẫn trống cho tới khi chốt nước.}
+\label{fig:gui}
+\end{figure}
+\end{landscape}
+
+Thế mẫu có O tại ô 0, 1 và X tại ô 3, 4, 7, đến lượt O. Với seed 42, Expansion đầu tiên thử ô 2 và tạo nút \texttt{n1}. Hình~\ref{fig:gui} ghi lại đúng thời điểm này. Bàn của nút đã có O--O--O ở hàng trên, trong khi ô 2 trên bàn thật vẫn trống. Số vòng hoàn tất bằng 0, các nút có $N=0$ và Q hiển thị dấu gạch vì Backpropagation chưa diễn ra.
+
+Khi thực hiện Simulation, chương trình trả ngay kết quả O thắng với rollout rỗng do nút đã kết thúc. Backpropagation sau đó đưa $N$ của gốc và \texttt{n1} lên 1, Q của cả hai bằng $+1$. Người dùng có thể chốt nước lúc này hoặc tiếp tục khảo sát.
+
+\subsection{Quan sát phân bố lượt thăm}
+Hình~\ref{fig:comparison} đối chiếu hai ngân sách trên cùng một cây mới ở thế mẫu. Sau mốc 10 vòng, backend chạy tiếp 490 vòng để lấy mốc 500. Cả hai mốc chọn ô 2, với số lượt thăm lần lượt là 5 và 479, tương ứng $50\%$ và $95{,}8\%$ ngân sách. Các nhánh khác vẫn được thử trong quá trình khám phá.
+
+Ảnh cho thấy một nước đề xuất có thể giữ nguyên khi phân bố lượt thăm thay đổi rõ rệt. Thời gian hiển thị trong hộp thoại là số đo của lần chạy được chụp. Chỉ tiêu được đánh giá qua nhiều seed ở phần sau là chất lượng lựa chọn nước đi.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{demo_comparison.png}
+\caption{Hai mốc 10 và 500 vòng trên cùng cây, seed 42. Nhánh ô 2 nhận 5/10 rồi 479/500 lượt thăm và được đề xuất ở cả hai mốc.}
+\label{fig:comparison}
+\end{figure}
+
+\clearpage
+\section{Thiết kế thực nghiệm}
+\subsection{Các thế cờ và chuẩn đối chiếu}
+Ba thế cờ trong Bảng~\ref{tab:positions} đều hợp lệ và đến lượt O. Minimax tính giá trị kết thúc ván từ góc nhìn O bằng $+1$, $0$, $-1$, với O tối đa hóa và X tối thiểu hóa. Mọi nước có cùng giá trị lớn nhất đều được đưa vào tập tối ưu. Ba thế được chọn lần lượt kiểm tra khả năng tận dụng nước thắng ngay, phòng thủ trước đe dọa trực tiếp và lựa chọn ở đầu ván.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}p{2.4cm}Xcc@{}}
+\toprule
+\textbf{Thế cờ} & \textbf{Quân trên bàn trước lượt O} & \textbf{Ô tối ưu} & \textbf{Giá trị}\\
+\midrule
+Thắng ngay & O tại 0, 1; X tại 3, 4, 7. & 2 & $+1$\\
+Cần chặn & X tại 0, 1; O tại 4. & 2 & $0$\\
+X mở góc & X tại 0. & 4 & $0$\\
+\bottomrule
+\end{tabularx}
+\caption{Ba thế cờ và tập nước tối ưu theo Minimax, mỗi tập gồm một ô. Giá trị tương ứng với hai bên chơi tối ưu sau nước O.}
+\label{tab:positions}
+\end{table}
+
+\subsection{Quy trình và chỉ tiêu}
+Phép đo được chạy ngày 30/11/2026 bằng Python 3.11.9 và engine của dự án. Mỗi thế cờ sử dụng 100 seed nguyên từ 0 đến 99. Với mỗi cặp thế cờ và seed, tạo một cây mới rồi chụp quyết định tại 10, 100 và 500 vòng trên cùng cây. Cụ thể, chạy 10 vòng, thêm 90 vòng rồi thêm 400 vòng. Các ngân sách trong cùng seed vì vậy là các mốc của một chuỗi tìm kiếm.
+
+Tại mỗi mốc, lấy nước đề xuất theo số lượt thăm của các con trực tiếp dưới gốc và kiểm tra nước đó có thuộc tập tối ưu Minimax hay không. Với mỗi thế cờ $s$ và ngân sách $K$, chỉ tiêu là
+\[
+A(s,K)=\frac{1}{100}\sum_{j=0}^{99}
+\mathbf{1}\!\left[a_{\mathrm{MCTS}}(s,K,j)\in\mathcal{A}^{*}(s)\right]\times100\%,
+\]
+trong đó $\mathcal{A}^{*}(s)$ là tập nước tối ưu và $\mathbf{1}$ nhận giá trị 1 nếu điều kiện đúng, 0 nếu sai. Mỗi phép thử đánh giá một quyết định tại thế cờ cố định. Dữ liệu được lưu trong tệp \texttt{exp\_results.csv} kèm báo cáo.
+
+\subsection{Giới hạn của kết quả}
+Các tỷ lệ trên là kết quả thực nghiệm của ba thế cờ và dải seed đã chọn. Tỷ lệ $100\%$ biểu thị thành công trong 100 phép thử đã chạy. Ở các trạng thái và seed khác, MCTS với ngân sách hữu hạn vẫn có thể chọn nước kém hơn Minimax.
+
+Ba thế cờ được chọn theo mục đích minh họa, nên cần thêm nhiều trạng thái với độ sâu và cấu trúc khác nhau để đánh giá rộng hơn. Tần suất chọn nước tối ưu cũng phụ thuộc hệ số khám phá, chính sách rollout và cách phá hòa. Việc dùng cùng cây ở ba mốc giúp quan sát ảnh hưởng của ngân sách trong một lần tìm kiếm. Kết quả này hỗ trợ kết luận về chất lượng nước đi trên các thế đã thử.
+
+\section{Kết quả và phân tích}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}Xccc@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Số seed chọn được nước tối ưu / 100 seed}}\\
+\cmidrule(l){2-4}
+\textbf{Thế cờ} & \textbf{10 vòng} & \textbf{100 vòng} & \textbf{500 vòng}\\
+\midrule
+Thắng ngay & 100/100 & 100/100 & 100/100\\
+Cần chặn & 60/100 & 100/100 & 100/100\\
+X mở góc & 17/100 & 37/100 & 81/100\\
+\bottomrule
+\end{tabularx}
+\caption{Chất lượng lựa chọn của MCTS trên ba thế cờ, với seed 0--99 cho từng thế.}
+\label{tab:exp}
+\end{table}
+
+Hình~\ref{fig:expchart} biểu diễn cùng kết quả dưới dạng phần trăm. Ở thế thắng ngay, cả 100 seed chọn đúng ô 2 tại cả ba ngân sách. Nước này kết thúc ván tức thì, nên các vòng đi qua nó luôn thu được kết quả O thắng.
+
+Ở thế cần chặn, tỷ lệ chọn đúng tăng từ $60\%$ tại 10 vòng lên $100\%$ tại 100 vòng và giữ mức này ở 500 vòng. Mức tăng 40 điểm phần trăm cho thấy ngân sách nhỏ còn có thể bỏ sót nước phòng thủ trước đe dọa trực tiếp.
+
+Thế X mở góc có tỷ lệ thấp hơn, lần lượt $17\%$, $37\%$ và $81\%$. Tăng từ 100 lên 500 vòng cải thiện 44 điểm phần trăm, nhưng vẫn có 19 seed chọn một ô khác ô giữa. Với tập trạng thái này, tác động của ngân sách phụ thuộc rõ vào thế cờ và diễn biến cần khảo sát.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{exp_chart.png}
+\caption{Tỷ lệ chọn nước tối ưu theo Minimax trên 100 seed cho mỗi thế cờ. Mỗi phép thử đánh giá một quyết định của O.}
+\label{fig:expchart}
+\end{figure}
+
